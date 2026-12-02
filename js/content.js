@@ -87,7 +87,7 @@ export const CONTACT = [
 export const INTRO = [
   "Hey, welcome to BYTE TOWN! I'm Will, an IT technician and Computer Science student.",
   'Every building here holds part of my work: skills, GitHub projects, experience and certs.',
-  'Walk into a door to look inside. Lost? Press M to see the town map again.'
+  'Walk through a door to go inside, then walk up to things and press E. Lost? Press M for the town map.'
 ];
 
 export const SIGN_TEXT = ['BYTE TOWN', 'Population: one IT tech, eight skill creatures, and a lot of patch cables.'];

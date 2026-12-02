@@ -41,13 +41,13 @@ const WALK = new Set(['G', 'P', 'F', 'D']);
 export const walkable = (x, y) => !!map[y] && WALK.has(map[y][x]);
 
 /* ---------- drawing helpers ---------- */
-const hash = (x, y, s = 0) => {
+export const hash = (x, y, s = 0) => {
   let h = (x * 374761393 + y * 668265263 + s * 982451653) | 0;
   h = (h ^ (h >>> 13)) * 1274126177;
   return ((h ^ (h >>> 16)) >>> 0) / 4294967295;
 };
-const R = (g, c, x, y, w, h) => { g.fillStyle = c; g.fillRect(x, y, w, h); };
-const disc = (g, c, cx, cy, r) => {
+export const R = (g, c, x, y, w, h) => { g.fillStyle = c; g.fillRect(x, y, w, h); };
+export const disc = (g, c, cx, cy, r) => {
   g.fillStyle = c;
   for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) if (dx * dx + dy * dy <= r * r + r * 0.6) g.fillRect(cx + dx, cy + dy, 1, 1);
 };
@@ -85,7 +85,7 @@ function mailbox(g, x, y) {
   R(g, '#f3c0be', px + 4, py + 4, 3, 1); R(g, '#f5c542', px + 12, py + 1, 1, 5); R(g, '#f5c542', px + 12, py + 1, 3, 2);
 }
 /* ---------- buildings ---------- */
-const OUTLINE = '#2b2033';
+export const OUTLINE = '#2b2033';
 
 /** Geometry shared by drawing and animation. */
 function frameOf(b) {
@@ -138,7 +138,7 @@ function wallTexture(g, style, x, y, w, h, base) {
   R(g, 'rgba(0,0,0,.18)', x, y, w, 2); // shadow under the eave
 }
 
-function windowPane(g, x, y, w, h, frame) {
+export function windowPane(g, x, y, w, h, frame) {
   R(g, frame, x - 1, y - 1, w + 2, h + 2);
   R(g, '#86c3e6', x, y, w, h);
   R(g, '#bfe3f6', x, y, w, 2);
@@ -405,7 +405,7 @@ function rng(seed) {
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
 }
-function shade(hex, amt) {
+export function shade(hex, amt) {
   const n = parseInt(hex.slice(1), 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255;
   const f = v => Math.max(0, Math.min(255, Math.round(v * (1 + amt))));
   return `rgb(${f(r)},${f(g)},${f(b)})`;

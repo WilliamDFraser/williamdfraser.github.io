@@ -133,6 +133,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .repo .t{font-weight:600;font-size:18px;overflow-wrap:anywhere}
 .repo .lang{font-size:14px;color:var(--muted-ink)}
 .repo a{color:var(--frame);font-weight:600;text-decoration:underline;text-underline-offset:3px;width:fit-content}
+.hint{color:var(--muted-ink);font-size:15px}
 .repo .path{font-family:ui-monospace,monospace;font-size:13px;color:var(--muted-ink);overflow-wrap:anywhere}
 
 /* badges + quest log */

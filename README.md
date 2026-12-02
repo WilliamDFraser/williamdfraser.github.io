@@ -1,14 +1,14 @@
 # Byte Town
 
-My portfolio, built as a small top-down pixel town you can walk around. Each building holds part of my work:
+My portfolio, built as a small top-down pixel town you can walk around. Walk into a building, then walk up to things inside and press E:
 
 | Building | What's inside |
 |---|---|
-| Home | About me |
-| IT Lab | Skills (the Tech Dex) and toolbelt |
-| Repo Library | GitHub projects |
-| Help Desk HQ | Experience, education, certifications and awards |
-| Mailbox | Contact links |
+| Home | Trainer card (about me), computer, bookshelf, TV, card binder, Byte the cat |
+| IT Lab | A creature on a pedestal for each skill, the Tech Dex terminal, a whiteboard with my toolbelt |
+| Repo Library | An open book on a table for each GitHub project, plus the librarian |
+| Help Desk HQ | Quest board (experience), badge case (certs and awards), a desk for each job |
+| Mailbox (outside) | Contact links |
 
 Live at **https://williamdfraser.github.io**
 
@@ -31,8 +31,9 @@ Plain HTML, CSS and JavaScript modules. No build step, no frameworks, no image f
 index.html      page layout
 css/style.css   styles
 js/content.js   all the text: profile, skills, projects, badges, experience, contact
-js/world.js     tile map, buildings and pixel-art drawing
-js/main.js      game loop, input, dialog and building windows
+js/world.js     town map, buildings and pixel-art drawing
+js/interiors.js the inside of each building: rooms, furniture and what each object does
+js/main.js      game loop, scenes, input, dialog and windows
 ```
 
 To change what the site says, edit `js/content.js`.
