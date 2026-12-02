@@ -13,7 +13,7 @@ for (let r = 1; r < ROWS - 1; r++) { map[r][11] = 'P'; map[r][12] = 'P'; }
 export const PLACES = {
   home:    { name: 'HOME',         sub: 'About me',            x: 2,  y: 2, w: 5, h: 4, door: [4, 5],   roof: '#3f9a6b', wall: '#f3e6c8' },
   lab:     { name: 'IT LAB',       sub: 'Skills · Tech Dex',   x: 15, y: 1, w: 7, h: 5, door: [18, 5],  roof: '#4a6fa5', wall: '#e2e8ef' },
-  library: { name: 'REPO LIBRARY', sub: 'GitHub projects',     x: 2,  y: 9, w: 6, h: 4, door: [4, 12],  roof: '#8a4f7d', wall: '#efe1cf' },
+  library: { name: 'REPO LIBRARY', sub: 'GitHub projects',     x: 2,  y: 9, w: 6, h: 4, door: [4, 12],  roof: '#8a4f7d', wall: '#b9694d' },
   hq:      { name: 'HELP DESK HQ', sub: 'Experience · Badges', x: 15, y: 9, w: 6, h: 4, door: [17, 12], roof: '#d0573f', wall: '#f4eadb' },
   mail:    { name: 'MAILBOX',      sub: 'Contact' },
   map:     { name: 'TOWN MAP',     sub: 'Where to find everything' }
@@ -84,32 +84,253 @@ function mailbox(g, x, y) {
   R(g, '#6b4a2b', px + 7, py + 8, 2, 7); R(g, '#8f2e2a', px + 3, py + 3, 10, 6); R(g, '#d9534f', px + 3, py + 3, 10, 5);
   R(g, '#f3c0be', px + 4, py + 4, 3, 1); R(g, '#f5c542', px + 12, py + 1, 1, 5); R(g, '#f5c542', px + 12, py + 1, 3, 2);
 }
+/* ---------- buildings ---------- */
+const OUTLINE = '#2b2033';
+
+/** Geometry shared by drawing and animation. */
+function frameOf(b) {
+  const px = b.x * T, py = b.y * T, w = b.w * T, h = b.h * T;
+  const roofH = (b.h >= 5 ? 3 : 2) * T - 4;
+  return { px, py, w, h, roofH, wallY: py + roofH, dpx: b.door[0] * T, dpy: b.door[1] * T };
+}
+
+/** Shingled roof: staggered tiles, a lit ridge and a dark eave. */
+function shingleRoof(g, x, y, w, h, base) {
+  const dark = shade(base, -0.22), darker = shade(base, -0.4), light = shade(base, 0.16);
+  R(g, base, x, y, w, h);
+  for (let row = 0, yy = y + 3; yy < y + h - 4; row++, yy += 4) {
+    R(g, dark, x, yy + 3, w, 1);
+    for (let xx = x + (row % 2 ? 4 : 1); xx < x + w; xx += 7) { R(g, dark, xx, yy, 1, 3); R(g, light, xx + 1, yy, 2, 1); }
+  }
+  R(g, light, x, y, w, 2);
+  R(g, shade(base, 0.3), x, y, w, 1);
+  R(g, darker, x, y + h - 3, w, 3);
+  R(g, shade(base, -0.55), x, y + h - 1, w, 1);
+}
+
+/** Flat roof with a raised parapet, for the lab. */
+function flatRoof(g, x, y, w, h, base) {
+  R(g, shade(base, -0.35), x, y, w, h);
+  R(g, base, x + 2, y + 2, w - 4, h - 6);
+  for (let yy = y + 5; yy < y + h - 6; yy += 5) R(g, shade(base, -0.1), x + 3, yy, w - 6, 1);
+  R(g, shade(base, 0.25), x, y, w, 1);
+  R(g, shade(base, -0.55), x, y + h - 1, w, 1);
+}
+
+function wallTexture(g, style, x, y, w, h, base) {
+  R(g, base, x, y, w, h);
+  const line = shade(base, -0.08);
+  if (style === 'siding') {
+    for (let yy = y + 3; yy < y + h; yy += 4) R(g, line, x, yy, w, 1);
+  } else if (style === 'brick') {
+    const mortar = shade(base, 0.28);
+    for (let row = 0, yy = y; yy < y + h; row++, yy += 4) {
+      R(g, mortar, x, yy + 3, w, 1);
+      for (let xx = x + (row % 2 ? 4 : 0); xx < x + w; xx += 8) R(g, mortar, xx, yy, 1, 3);
+      for (let xx = x + 2; xx < x + w; xx += 5) if (hash(xx, yy, 4) > 0.8) R(g, shade(base, -0.12), xx, yy + 1, 2, 1);
+    }
+  } else if (style === 'panel') {
+    for (let xx = x + 7; xx < x + w; xx += 8) { R(g, line, xx, y, 1, h); R(g, shade(base, 0.08), xx + 1, y, 1, h); }
+    R(g, shade(base, -0.15), x, y + 3, w, 1);
+  } else {
+    for (let i = 0; i < w * h / 18; i++) R(g, line, x + Math.floor(hash(i, x, 1) * w), y + Math.floor(hash(i, y, 2) * h), 1, 1);
+  }
+  R(g, 'rgba(0,0,0,.18)', x, y, w, 2); // shadow under the eave
+}
+
+function windowPane(g, x, y, w, h, frame) {
+  R(g, frame, x - 1, y - 1, w + 2, h + 2);
+  R(g, '#86c3e6', x, y, w, h);
+  R(g, '#bfe3f6', x, y, w, 2);
+  R(g, '#e9f7fe', x + 1, y + h - 3, 1, 1); R(g, '#e9f7fe', x + 2, y + h - 4, 1, 1); R(g, '#e9f7fe', x + 3, y + h - 5, 1, 1);
+  R(g, frame, x + Math.floor(w / 2), y, 1, h);
+  R(g, frame, x, y + Math.floor(h / 2), w, 1);
+  R(g, shade(frame, 0.5), x - 1, y + h + 1, w + 2, 1); // sill
+}
+
+function foundation(g, x, y, w) {
+  R(g, '#8b8794', x, y, w, 3);
+  for (let xx = x + 3; xx < x + w; xx += 6) R(g, '#6e6a78', xx, y, 1, 3);
+  R(g, '#a9a5b2', x, y, w, 1);
+}
+
+function doorStep(g, dpx, dpy) {
+  R(g, '#9c98a6', dpx + 2, dpy + 14, 12, 2);
+  R(g, '#bdb9c6', dpx + 2, dpy + 14, 12, 1);
+}
+
 function building(g, id, b) {
-  const px = b.x * T, py = b.y * T, w = b.w * T, h = b.h * T, roofH = (b.h >= 5 ? 3 : 2) * T - 4;
-  R(g, b.wall, px, py + roofH, w, h - roofH); R(g, 'rgba(0,0,0,.12)', px, py + h - 3, w, 3);
-  for (let x = b.x; x < b.x + b.w; x++) {
-    if (x === b.door[0] || (x - b.x) % 2 === 0) continue;
-    const wx = x * T + 3, wy = py + roofH + 6;
-    R(g, '#5b4636', wx - 1, wy - 1, 12, 10); R(g, '#9fd3f0', wx, wy, 10, 8); R(g, '#d9f0fb', wx + 1, wy + 1, 3, 2); R(g, '#5b4636', wx + 4, wy, 1, 8);
+  const { px, py, w, h, roofH, wallY, dpx, dpy } = frameOf(b);
+  const wallH = h - roofH;
+  const winY = wallY + 6;
+  const winCols = [];
+  for (let x = b.x + 1; x < b.x + b.w; x += 2) if (x !== b.door[0]) winCols.push(x * T);
+
+  // ground shadow and outline
+  R(g, 'rgba(20,30,10,.22)', px + 2, py + h, w, 3);
+  R(g, OUTLINE, px - 3, py - 1, w + 6, roofH + 1);
+  R(g, OUTLINE, px - 1, wallY, w + 2, wallH);
+
+  if (id === 'home') {
+    wallTexture(g, 'siding', px, wallY, w, wallH, b.wall);
+    foundation(g, px, py + h - 3, w);
+    for (const wx of winCols) {
+      windowPane(g, wx + 3, winY, 10, 8, '#5b4636');
+      R(g, '#3f7f5a', wx + 1, winY - 1, 2, 10); R(g, '#3f7f5a', wx + 13, winY - 1, 2, 10);
+      R(g, '#2f6446', wx + 1, winY + 2, 2, 1); R(g, '#2f6446', wx + 13, winY + 2, 2, 1);
+      R(g, '#7a4a2c', wx + 2, winY + 10, 12, 3);
+      for (let i = 0; i < 5; i++) R(g, i % 2 ? '#f28fb0' : '#f5c542', wx + 3 + i * 2, winY + 9, 1, 1);
+      R(g, '#4f9a4a', wx + 3, winY + 10, 10, 1);
+    }
+    // door with a little window
+    R(g, '#e8dcc0', dpx + 2, dpy + 1, 12, 14);
+    R(g, '#6b4430', dpx + 3, dpy + 2, 10, 13);
+    R(g, '#80553d', dpx + 4, dpy + 6, 3, 7); R(g, '#80553d', dpx + 9, dpy + 6, 3, 7);
+    R(g, '#86c3e6', dpx + 5, dpy + 3, 6, 2);
+    R(g, '#f5c542', dpx + 11, dpy + 9, 1, 1);
+    doorStep(g, dpx, dpy);
+    shingleRoof(g, px - 2, py, w + 4, roofH, b.roof);
+    // chimney
+    const cx = px + w - 16;
+    R(g, OUTLINE, cx - 1, py - 8, 9, 12);
+    R(g, '#a5523a', cx, py - 7, 7, 11);
+    for (let yy = py - 5; yy < py + 4; yy += 3) R(g, '#7f3c2a', cx, yy, 7, 1);
+    R(g, '#5a5866', cx - 1, py - 9, 9, 2);
   }
-  R(g, b.roof, px - 2, py, w + 4, roofH);
-  for (let yy = py + 3; yy < py + roofH - 2; yy += 4) R(g, 'rgba(0,0,0,.18)', px - 2, yy, w + 4, 1);
-  R(g, 'rgba(0,0,0,.3)', px - 2, py + roofH - 2, w + 4, 2); R(g, 'rgba(255,255,255,.18)', px - 2, py, w + 4, 2);
-  const dpx = b.door[0] * T, dpy = b.door[1] * T;
-  R(g, '#3a2a1f', dpx + 3, dpy + 2, 10, 14); R(g, '#5b4130', dpx + 4, dpy + 3, 8, 13); R(g, '#f5c542', dpx + 10, dpy + 9, 1, 1);
-  if (id === 'home') { R(g, '#8b5a3c', px + w - 14, py - 6, 6, 10); R(g, '#6b4430', px + w - 15, py - 7, 8, 2); }
+
   if (id === 'lab') {
-    R(g, '#c9d3df', px + 10, py - 5, 2, 7); disc(g, '#c9d3df', px + 11, py - 7, 3); R(g, '#4a6fa5', px + 10, py - 8, 2, 2);
-    R(g, '#1d2a40', px + w - 26, py + roofH + 5, 14, 18);
-    for (let i = 0; i < 4; i++) { R(g, '#3f5a85', px + w - 24, py + roofH + 7 + i * 4, 10, 2); R(g, i % 2 ? '#59e07a' : '#f5c542', px + w - 15, py + roofH + 7 + i * 4, 1, 1); }
+    wallTexture(g, 'panel', px, wallY, w, wallH, b.wall);
+    foundation(g, px, py + h - 3, w);
+    // long glass bands either side of the door
+    const bandY = winY, bandH = 11;
+    const left = [px + 3, dpx - 3], right = [dpx + T + 3, px + w - 3];
+    for (const [x0, x1] of [left, right]) {
+      R(g, '#3d4a5e', x0 - 1, bandY - 1, x1 - x0 + 2, bandH + 2);
+      R(g, '#6fa9d0', x0, bandY, x1 - x0, bandH);
+      R(g, '#a8d4ee', x0, bandY, x1 - x0, 2);
+      for (let xx = x0 + 7; xx < x1; xx += 8) R(g, '#3d4a5e', xx, bandY, 1, bandH);
+      R(g, '#cfeaf8', x0 + 2, bandY + 8, 1, 1); R(g, '#cfeaf8', x0 + 3, bandY + 7, 1, 1);
+    }
+    // server racks visible through the left glass
+    for (let i = 0; i < 3; i++) {
+      const rx = left[0] + 2 + i * 9;
+      if (rx + 6 > left[1]) break;
+      R(g, '#1d2533', rx, bandY + 2, 6, bandH - 2);
+      for (let k = 0; k < 3; k++) R(g, '#33415a', rx + 1, bandY + 3 + k * 3, 4, 1);
+    }
+    // a desk with a monitor through the right glass
+    R(g, '#2b3444', right[0] + 4, bandY + 3, 8, 5); R(g, '#58d2ff', right[0] + 5, bandY + 4, 6, 3);
+    R(g, '#8a6a4a', right[0] + 2, bandY + 8, 14, 2);
+    // sliding glass doors
+    R(g, '#3d4a5e', dpx + 1, dpy, 14, 16);
+    R(g, '#7fb8dc', dpx + 2, dpy + 1, 5, 15); R(g, '#7fb8dc', dpx + 9, dpy + 1, 5, 15);
+    R(g, '#b8def3', dpx + 2, dpy + 1, 5, 2); R(g, '#b8def3', dpx + 9, dpy + 1, 5, 2);
+    R(g, '#d8dde6', dpx + 6, dpy + 8, 1, 3); R(g, '#d8dde6', dpx + 9, dpy + 8, 1, 3);
+    R(g, '#2a3446', dpx, dpy - 3, 16, 3); R(g, '#59e07a', dpx + 7, dpy - 2, 2, 1);
+    doorStep(g, dpx, dpy);
+    flatRoof(g, px - 2, py, w + 4, roofH, b.roof);
+    // rooftop gear: AC unit, vents and the dish
+    R(g, OUTLINE, px + w - 30, py + 7, 16, 12);
+    R(g, '#b9c2cf', px + w - 29, py + 8, 14, 10);
+    disc(g, '#7d8796', px + w - 22, py + 13, 3); R(g, '#5d6675', px + w - 22, py + 13, 1, 1);
+    R(g, '#c9d3df', px + 30, py + 9, 4, 4); R(g, '#c9d3df', px + 40, py + 9, 4, 4);
+    R(g, '#8c96a5', px + 30, py + 12, 4, 1); R(g, '#8c96a5', px + 40, py + 12, 4, 1);
+    R(g, '#8c96a5', px + 11, py + 4, 2, 10);
+    disc(g, OUTLINE, px + 12, py + 4, 5); disc(g, '#e6ebf2', px + 12, py + 4, 4); disc(g, '#c4ccd8', px + 13, py + 5, 2);
+    R(g, '#5d6675', px + 12, py + 1, 1, 3);
+    R(g, '#8c96a5', px + w - 8, py - 9, 1, 14);
   }
+
   if (id === 'library') {
-    R(g, '#3a2a1f', dpx + 1, dpy - 10, 14, 8); R(g, '#e6d6a8', dpx + 2, dpy - 9, 12, 6); R(g, '#8a4f7d', dpx + 7, dpy - 9, 1, 6);
-    R(g, '#8a4f7d', dpx + 3, dpy - 7, 3, 1); R(g, '#8a4f7d', dpx + 10, dpy - 7, 3, 1);
+    wallTexture(g, 'brick', px, wallY, w, wallH, b.wall);
+    foundation(g, px, py + h - 3, w);
+    // bookshelf windows
+    for (const wx of winCols) {
+      const x0 = wx + 3, y0 = winY;
+      R(g, '#3a2a1f', x0 - 1, y0 - 1, 12, 12);
+      R(g, '#5a3d2a', x0, y0, 10, 10);
+      for (let shelf = 0; shelf < 2; shelf++) {
+        for (let i = 0; i < 10; i++) {
+          const tall = hash(wx + i, shelf, 3) > 0.5 ? 0 : 1;
+          const col = ['#d64f4c', '#3a9bd0', '#f5c542', '#4bab5d', '#e8dcc0', '#cc5fa3'][Math.floor(hash(wx + i, shelf, 6) * 6)];
+          R(g, col, x0 + i, y0 + shelf * 5 + tall, 1, 4 - tall);
+        }
+        R(g, '#3a2a1f', x0, y0 + shelf * 5 + 4, 10, 1);
+      }
+      R(g, 'rgba(200,235,255,.25)', x0, y0, 10, 10);
+      R(g, 'rgba(255,255,255,.5)', x0 + 1, y0 + 6, 1, 1); R(g, 'rgba(255,255,255,.5)', x0 + 2, y0 + 5, 1, 1);
+      R(g, '#d9c9a8', x0 - 1, y0 + 11, 12, 1);
+    }
+    // stone columns and a double door
+    R(g, '#e3dccb', dpx, dpy - 4, 2, 20); R(g, '#e3dccb', dpx + 14, dpy - 4, 2, 20);
+    R(g, '#c7bfac', dpx + 1, dpy - 4, 1, 20); R(g, '#c7bfac', dpx + 15, dpy - 4, 1, 20);
+    R(g, '#3a2a1f', dpx + 3, dpy + 1, 10, 14);
+    R(g, '#5b3a6e', dpx + 4, dpy + 2, 4, 13); R(g, '#5b3a6e', dpx + 8, dpy + 2, 4, 13);
+    R(g, '#f5c542', dpx + 7, dpy + 9, 1, 1); R(g, '#f5c542', dpx + 8, dpy + 9, 1, 1);
+    doorStep(g, dpx, dpy);
+    // open-book plaque over the door
+    R(g, '#3a2a1f', dpx + 1, dpy - 11, 14, 8); R(g, '#f3e8c8', dpx + 2, dpy - 10, 12, 6);
+    R(g, '#8a4f7d', dpx + 7, dpy - 10, 2, 6);
+    R(g, '#b9a988', dpx + 3, dpy - 8, 3, 1); R(g, '#b9a988', dpx + 10, dpy - 8, 3, 1);
+    R(g, '#b9a988', dpx + 3, dpy - 6, 3, 1); R(g, '#b9a988', dpx + 10, dpy - 6, 3, 1);
+    shingleRoof(g, px - 2, py, w + 4, roofH, b.roof);
+    // little "</>" banner on the roof
+    R(g, OUTLINE, px + 34, py + 8, 28, 11); R(g, '#f3e8c8', px + 35, py + 9, 26, 9);
+    const ink = '#8a4f7d';
+    R(g, ink, px + 40, py + 13, 1, 1); R(g, ink, px + 41, py + 12, 1, 1); R(g, ink, px + 41, py + 14, 1, 1); R(g, ink, px + 42, py + 11, 1, 1); R(g, ink, px + 42, py + 15, 1, 1);
+    R(g, ink, px + 47, py + 15, 1, 1); R(g, ink, px + 48, py + 13, 1, 2); R(g, ink, px + 49, py + 11, 1, 2);
+    R(g, ink, px + 55, py + 13, 1, 1); R(g, ink, px + 54, py + 12, 1, 1); R(g, ink, px + 54, py + 14, 1, 1); R(g, ink, px + 53, py + 11, 1, 1); R(g, ink, px + 53, py + 15, 1, 1);
   }
+
   if (id === 'hq') {
-    R(g, '#3a2a1f', dpx + 3, dpy - 11, 10, 9); R(g, '#fff', dpx + 4, dpy - 10, 8, 7);
-    R(g, '#d0573f', dpx + 6, dpy - 9, 4, 1); R(g, '#d0573f', dpx + 9, dpy - 8, 1, 2); R(g, '#d0573f', dpx + 7, dpy - 6, 2, 1); R(g, '#d0573f', dpx + 7, dpy - 4, 2, 1);
+    wallTexture(g, 'stucco', px, wallY, w, wallH, b.wall);
+    R(g, '#c9b89a', px, wallY + wallH - 8, w, 2); // trim band
+    foundation(g, px, py + h - 3, w);
+    for (const wx of winCols) windowPane(g, wx + 3, winY, 10, 8, '#7a3a2c');
+    // door with a window
+    R(g, '#7a3a2c', dpx + 2, dpy + 1, 12, 15);
+    R(g, '#a8473a', dpx + 3, dpy + 2, 10, 13);
+    R(g, '#86c3e6', dpx + 5, dpy + 3, 6, 4); R(g, '#bfe3f6', dpx + 5, dpy + 3, 6, 1);
+    R(g, '#f5c542', dpx + 11, dpy + 9, 1, 1);
+    doorStep(g, dpx, dpy);
+    // striped awning
+    for (let i = 0; i < 20; i++) R(g, Math.floor(i / 3) % 2 ? '#fbf6e9' : '#d0573f', dpx - 2 + i, dpy - 2, 1, 4);
+    for (let i = 0; i < 20; i += 2) R(g, Math.floor(i / 3) % 2 ? '#fbf6e9' : '#d0573f', dpx - 2 + i, dpy + 2, 1, 1);
+    R(g, 'rgba(0,0,0,.25)', dpx - 2, dpy - 3, 20, 1);
+    // "?" help sign
+    R(g, OUTLINE, dpx + 3, dpy - 13, 10, 10); R(g, '#fbf6e9', dpx + 4, dpy - 12, 8, 8);
+    const q = '#d0573f';
+    R(g, q, dpx + 6, dpy - 11, 4, 1); R(g, q, dpx + 9, dpy - 10, 1, 2); R(g, q, dpx + 7, dpy - 8, 2, 1); R(g, q, dpx + 7, dpy - 7, 1, 1); R(g, q, dpx + 7, dpy - 5, 1, 1);
+    shingleRoof(g, px - 2, py, w + 4, roofH, b.roof);
+    // headset logo on the roof
+    R(g, OUTLINE, px + 40, py + 7, 16, 13); R(g, '#fbf6e9', px + 41, py + 8, 14, 11);
+    R(g, '#2b2d3a', px + 44, py + 10, 8, 1); R(g, '#2b2d3a', px + 43, py + 11, 1, 3); R(g, '#2b2d3a', px + 52, py + 11, 1, 3);
+    R(g, '#d0573f', px + 42, py + 13, 3, 4); R(g, '#d0573f', px + 51, py + 13, 3, 4); R(g, '#2b2d3a', px + 47, py + 16, 4, 1);
+  }
+}
+
+/** Things on buildings that move: chimney smoke, the antenna light, server LEDs, the door sign. */
+export function drawAnimated(g, time) {
+  const home = frameOf(PLACES.home);
+  const cx = home.px + home.w - 13, top = home.py - 9;
+  for (let k = 0; k < 3; k++) {
+    const t = ((time / 2400) + k / 3) % 1;
+    const r = Math.round(1 + t * 2);
+    const sx = Math.round(cx + Math.sin(t * 6 + k) * 2), sy = Math.round(top - t * 16);
+    disc(g, `rgba(235,235,240,${(0.65 * (1 - t)).toFixed(2)})`, sx, sy, r);
+  }
+
+  const lab = frameOf(PLACES.lab);
+  if (Math.floor(time / 700) % 2) { R(g, '#ff5a4a', lab.px + lab.w - 9, lab.py - 11, 3, 3); R(g, '#ffd2cc', lab.px + lab.w - 8, lab.py - 10, 1, 1); }
+  else R(g, '#7a2a24', lab.px + lab.w - 8, lab.py - 10, 1, 1);
+  const bandY = lab.wallY + 6;
+  for (let i = 0; i < 3; i++) {
+    const rx = lab.px + 5 + i * 9;
+    if (rx + 6 > lab.dpx - 3) break;
+    for (let k = 0; k < 3; k++) {
+      const on = hash(i, k, Math.floor(time / 250)) > 0.4;
+      R(g, on ? (k === 1 ? '#f5c542' : '#59e07a') : '#24402c', rx + 4, bandY + 3 + k * 3, 1, 1);
+    }
   }
 }
 

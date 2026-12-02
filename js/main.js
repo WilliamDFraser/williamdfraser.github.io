@@ -5,7 +5,7 @@ import {
 } from './content.js';
 import {
   T, COLS, ROWS, map, PLACES, MAILBOX, NPC, bldAt, walkable,
-  drawBackground, drawWater, drawKid, portrait, creature, PLAYER_PAL, NPC_PAL
+  drawBackground, drawWater, drawAnimated, drawKid, portrait, creature, PLAYER_PAL, NPC_PAL
 } from './world.js';
 
 const $ = id => document.getElementById(id);
@@ -91,7 +91,7 @@ const RENDER = {
       <ol class="legend">${MAP_PINS.map(pn => `<li><button data-go="${pn.id}"><span class="num">${pn.n}</span><span><strong>${esc(PLACES[pn.id].name)}</strong>${esc(pn.what)}</span></button></li>`).join('')}</ol>`;
     const tm = $('tm');
     const c = document.createElement('canvas'); c.width = cv.width; c.height = cv.height;
-    const g = c.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(bg, 0, 0); drawWater(g, 0);
+    const g = c.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(bg, 0, 0); drawWater(g, 0); drawAnimated(g, 0);
     tm.appendChild(c);
     const pct = (v, total) => (v / total * 100) + '%';
     for (const pn of MAP_PINS) {
@@ -290,6 +290,7 @@ function update(dt) {
 function render(time) {
   ctx.drawImage(bg, 0, 0);
   drawWater(ctx, time);
+  if (!reducedMotion.matches) drawAnimated(ctx, time);
   const lerp = p.moving ? p.t : 1;
   const px = (p.fx + (p.x - p.fx) * lerp) * T, py = (p.fy + (p.y - p.fy) * lerp) * T;
   const frame = p.moving ? (p.t < 0.5 ? (p.step % 2 ? 1 : 2) : 0) : 0;
