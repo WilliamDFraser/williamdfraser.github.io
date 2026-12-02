@@ -1,11 +1,12 @@
 // Game loop, scenes (town and building interiors), input, dialog and windows.
 import {
   PROFILE, TYPES, SKILLS, TOOLBELT, PROJECTS, BADGES, QUESTS, CONTACT,
-  INTRO, SIGN_TEXT, NPC_TEXT, POND_TEXT
+  INTRO, WELCOME_BACK, SIGN_TEXT, NPC_TEXT, POND_TEXT
 } from './content.js';
 import {
   T, COLS, ROWS, map, PLACES, MAILBOX, NPC, bldAt, walkable,
-  drawBackground, drawWater, drawAnimated, drawKid, portrait, creature, PLAYER_PAL, NPC_PAL
+  drawBackground, drawWater, drawAnimated, drawKid, portrait, creature, NPC_PAL,
+  LOOKS, visitorPal, randomLook
 } from './world.js';
 import { interiors, SPAWN } from './interiors.js';
 
@@ -27,6 +28,23 @@ let scene = 'town';          // 'town' or a building id
 let fade = 0;                // 1 = black, fades to 0 after a scene change
 let modalOpen = false, dialogQ = null, currentPanel = null;
 let seenInteriorHint = false;
+
+/* ---------- the visitor's character (saved in this browser) ---------- */
+const SAVE_KEY = 'bytetown.visitor';
+function loadVisitor() {
+  try {
+    const v = JSON.parse(localStorage.getItem(SAVE_KEY));
+    if (v && LOOKS.skin.includes(v.skin) && LOOKS.style.includes(v.style)) return v;
+  } catch { /* storage blocked or empty */ }
+  return null;
+}
+function saveVisitor() {
+  try { localStorage.setItem(SAVE_KEY, JSON.stringify(visitor)); } catch { /* fine without it */ }
+}
+const saved = loadVisitor();
+let visitor = saved || randomLook();
+let playerPal = visitorPal(visitor);
+const visitorName = () => (visitor.name || '').trim() || 'Visitor';
 
 const room = () => (scene === 'town' ? null : interiors()[scene]);
 const canWalk = (x, y) => (scene === 'town' ? walkable(x, y) : room().walkable(x, y));
@@ -81,8 +99,11 @@ function interact() {
   }
   const obj = room().objAt[fx + ',' + fy];
   if (!obj || !obj.act) return;
-  if (obj.act.say) say(obj.act.say);
-  else if (obj.act.panel) openPanel(obj.act.panel, obj.act.arg);
+  const act = obj.act;
+  if (act.say) {
+    const lines = typeof act.say === 'function' ? act.say({ name: visitorName() }) : act.say;
+    say(lines, act.then ? () => openPanel(act.then) : null);
+  } else if (act.panel) openPanel(act.panel, act.arg);
 }
 
 /* ---------- dialog box ---------- */
@@ -118,7 +139,7 @@ const modal = $('modal'), mTitle = $('modalTitle'), mBody = $('modalBody'), clos
 let onClose = null, lastFocus = null;
 
 const MAP_PINS = [
-  { id: 'home', n: 1, what: "About me. Check the trainer card, the computer and the shelf." },
+  { id: 'home', n: 1, what: 'Will lives here. Say hi, then check his trainer card and computer.' },
   { id: 'lab', n: 2, what: 'Talk to the skill creatures, or use the Tech Dex terminal.' },
   { id: 'library', n: 3, what: 'Read the books on the tables to see my GitHub projects.' },
   { id: 'hq', n: 4, what: 'Quest board, badge case, and a desk for each job.' },
@@ -127,7 +148,71 @@ const MAP_PINS = [
 
 const repoUrl = repo => 'https://github.com/' + repo.split('/').map(encodeURIComponent).join('/');
 
+const SWATCH_ROWS = [
+  { key: 'skin', label: 'SKIN' },
+  { key: 'hair', label: 'HAIR' },
+  { key: 'style', label: 'STYLE', names: { short: 'Short', long: 'Long', spiky: 'Spiky', cap: 'Cap' } },
+  { key: 'shirt', label: 'SHIRT' },
+  { key: 'pants', label: 'PANTS' },
+  { key: 'extra', label: 'EXTRA', names: { none: 'None', glasses: 'Glasses', headset: 'Headset' } }
+];
+let previewTimer = null;
+
 const PANELS = {
+  creator: {
+    title: 'NEW TRAINER', sub: 'Make your character',
+    render(opts) {
+      const first = opts && opts.first;
+      mBody.innerHTML = `
+        <form class="creator" id="creatorForm">
+          <div class="preview"><span id="pv"></span><span class="pv-name" id="pvName"></span></div>
+          <div class="choices">
+            <label class="name-field" for="visitorName">NAME
+              <input id="visitorName" maxlength="12" autocomplete="off" placeholder="Your name" value="${esc(visitor.name || '')}">
+            </label>
+            ${SWATCH_ROWS.map(r => `
+              <div class="swatch-row" role="radiogroup" aria-label="${r.label}">
+                <span class="sw-label">${r.label}</span>
+                <div class="swatches">${LOOKS[r.key].map(v => r.names
+                  ? `<button type="button" class="sw-word" data-k="${r.key}" data-v="${v}" role="radio">${r.names[v]}</button>`
+                  : `<button type="button" class="sw" data-k="${r.key}" data-v="${v}" role="radio" aria-label="${r.label} ${v}" style="--c:${v}"></button>`).join('')}</div>
+              </div>`).join('')}
+            <div class="creator-actions">
+              <button type="button" class="ghost" id="randomBtn">Randomize</button>
+              <button type="submit" class="go">${first ? 'Start exploring' : 'Save'}</button>
+            </div>
+          </div>
+        </form>`;
+      const pv = document.createElement('canvas'); pv.width = pv.height = 16; $('pv').replaceWith(pv);
+      const nameIn = $('visitorName');
+      const dirs = ['down', 'left', 'up', 'right'];
+      let turn = 0;
+      const draw = () => {
+        const g = pv.getContext('2d'); g.clearRect(0, 0, 16, 16);
+        drawKid(g, 0, 0, dirs[turn % 4], 0, visitorPal(visitor));
+        $('pvName').textContent = visitorName();
+        mBody.querySelectorAll('[data-k]').forEach(b => {
+          const on = visitor[b.dataset.k] === b.dataset.v;
+          b.classList.toggle('on', on); b.setAttribute('aria-checked', on ? 'true' : 'false');
+        });
+      };
+      draw();
+      clearInterval(previewTimer);
+      previewTimer = setInterval(() => { turn++; if ($('pvName')) draw(); else clearInterval(previewTimer); }, 900);
+      mBody.querySelectorAll('[data-k]').forEach(b => b.addEventListener('click', () => { visitor[b.dataset.k] = b.dataset.v; draw(); }));
+      nameIn.addEventListener('input', () => { visitor.name = nameIn.value.slice(0, 12); draw(); });
+      $('randomBtn').addEventListener('click', () => { visitor = { ...randomLook(), name: visitor.name }; draw(); });
+      $('creatorForm').addEventListener('submit', e => { e.preventDefault(); closePanel(); });
+      if (first) setTimeout(() => nameIn.focus(), 0);
+    },
+    // runs whenever the creator closes, however it was closed
+    close() {
+      clearInterval(previewTimer);
+      playerPal = visitorPal(visitor);
+      saveVisitor();
+    }
+  },
+
   map: {
     title: 'TOWN MAP', sub: 'Where to find everything',
     render() {
@@ -254,6 +339,7 @@ function openPanel(id, arg, after) {
 }
 function closePanel() {
   if (!modalOpen) return;
+  PANELS[currentPanel]?.close?.();
   modal.hidden = true; modalOpen = false; currentPanel = null;
   const f = onClose; onClose = null; f && f();
   if (lastFocus && lastFocus.focus) lastFocus.focus();
@@ -300,6 +386,11 @@ function pressQ() {
 
 addEventListener('keydown', e => {
   if (e.ctrlKey || e.metaKey || e.altKey) return;
+  // typing a name: let the text box have every key except Escape
+  if (e.target.matches && e.target.matches('input, textarea')) {
+    if (e.key === 'Escape') { e.preventDefault(); closePanel(); }
+    return;
+  }
   const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
   if (k === 'm') { e.preventDefault(); if (!e.repeat) toggleMap(); return; }
   if (k === 'q' || k === 'Escape') { e.preventDefault(); if (!e.repeat) { flash(btnQ); pressQ(); } return; }
@@ -336,6 +427,7 @@ document.querySelectorAll('.dpad [data-dir]').forEach(btn => {
 btnE.addEventListener('click', interact);
 btnQ.addEventListener('click', pressQ);
 $('btnMap').addEventListener('click', toggleMap);
+$('btnChar').addEventListener('click', () => { if (modalOpen) closePanel(); clearDialog(); openPanel('creator'); });
 
 /* ---------- loop ---------- */
 const hud = $('hud');
@@ -374,7 +466,7 @@ function render(time) {
   const lerp = p.moving ? p.t : 1;
   const px = (p.fx + (p.x - p.fx) * lerp) * T, py = (p.fy + (p.y - p.fy) * lerp) * T;
   const frame = p.moving ? (p.t < 0.5 ? (p.step % 2 ? 1 : 2) : 0) : 0;
-  const drawPlayer = () => drawKid(ctx, px, py, p.dir, frame, PLAYER_PAL);
+  const drawPlayer = () => drawKid(ctx, px, py, p.dir, frame, playerPal);
   // everyone is drawn top to bottom so nearer things overlap farther ones
   const sprites = [{ y: py, draw: drawPlayer }];
 
@@ -388,7 +480,7 @@ function render(time) {
     const r = room();
     ctx.drawImage(r.bg, 0, 0);
     r.animate(ctx, reducedMotion.matches ? 0 : time);
-    for (const a of r.actors) sprites.push({ y: a.y * T, draw: () => a.draw(ctx, a.x * T, a.y * T, reducedMotion.matches ? 0 : time) });
+    for (const a of r.actors) sprites.push({ y: a.y * T, draw: () => a.draw(ctx, a.x * T, a.y * T, reducedMotion.matches ? 0 : time, p) });
   }
   sprites.sort((a, b) => a.y - b.y).forEach(s => s.draw());
 
@@ -402,5 +494,10 @@ function tick(now) {
 }
 
 render(0);
-openPanel('map', null, () => say(INTRO, null, true));
+if (saved) {
+  openPanel('map', null, () => say(WELCOME_BACK(visitorName()), null, true));
+} else {
+  // first visit: make a character, see the map, then get the welcome
+  openPanel('creator', { first: true }, () => openPanel('map', null, () => say(INTRO(visitorName()), null, true)));
+}
 requestAnimationFrame(tick);

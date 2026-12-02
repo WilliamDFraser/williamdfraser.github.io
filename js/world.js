@@ -11,7 +11,7 @@ for (let c = 1; c < COLS - 1; c++) { map[7][c] = 'P'; map[13][c] = 'P'; }
 for (let r = 1; r < ROWS - 1; r++) { map[r][11] = 'P'; map[r][12] = 'P'; }
 
 export const PLACES = {
-  home:    { name: 'HOME',         sub: 'About me',            x: 2,  y: 2, w: 5, h: 4, door: [4, 5],   roof: '#3f9a6b', wall: '#f3e6c8' },
+  home:    { name: "WILL'S HOUSE", sub: 'Meet Will',          x: 2,  y: 2, w: 5, h: 4, door: [4, 5],   roof: '#3f9a6b', wall: '#f3e6c8' },
   lab:     { name: 'IT LAB',       sub: 'Skills · Tech Dex',   x: 15, y: 1, w: 7, h: 5, door: [18, 5],  roof: '#4a6fa5', wall: '#e2e8ef' },
   library: { name: 'REPO LIBRARY', sub: 'GitHub projects',     x: 2,  y: 9, w: 6, h: 4, door: [4, 12],  roof: '#8a4f7d', wall: '#b9694d' },
   hq:      { name: 'HELP DESK HQ', sub: 'Experience · Badges', x: 15, y: 9, w: 6, h: 4, door: [17, 12], roof: '#d0573f', wall: '#f4eadb' },
@@ -363,8 +363,36 @@ export function drawWater(g, time) {
   R(g, '#5f9e45', 8 * T, 2 * T, 2 * T, 1); R(g, '#5f9e45', 8 * T, 5 * T - 1, 2 * T, 1);
 }
 
-export const PLAYER_PAL = { skin: '#f1c9a0', hair: '#241813', shirt: '#2f8f9d', shirt2: '#226b76', pants: '#2e3557', headset: true };
+// Will, the owner of the town. Visitors make their own look in the character creator.
+export const WILL_PAL = { skin: '#f1c9a0', hair: '#241813', shirt: '#2f8f9d', shirt2: '#226b76', pants: '#2e3557', style: 'long', headset: true };
 export const NPC_PAL = { skin: '#c98e62', hair: '#1e1e2a', shirt: '#f0a43a', shirt2: '#c47f22', pants: '#4a4a5a' };
+
+/** Hair shape on top of the base head. style: short | long | spiky | cap */
+function drawHair(g, px, py, dir, pal) {
+  const h = pal.hair, style = pal.style || 'short';
+  if (style === 'cap') {
+    const cap = pal.shirt2 || '#3b3f55';
+    R(g, cap, px + 4, py, 8, 3); R(g, shade(cap, 0.25), px + 5, py, 4, 1);
+    if (dir === 'down') { R(g, shade(cap, -0.3), px + 3, py + 3, 10, 1); R(g, h, px + 4, py + 3, 1, 1); R(g, h, px + 11, py + 3, 1, 1); }
+    else if (dir === 'up') R(g, h, px + 4, py + 3, 8, 4);
+    else if (dir === 'left') { R(g, shade(cap, -0.3), px + 2, py + 3, 5, 1); R(g, h, px + 9, py + 3, 3, 3); }
+    else { R(g, shade(cap, -0.3), px + 9, py + 3, 5, 1); R(g, h, px + 4, py + 3, 3, 3); }
+    return;
+  }
+  R(g, h, px + 4, py + 1, 8, 2);
+  if (style === 'spiky') { R(g, h, px + 5, py, 1, 1); R(g, h, px + 7, py - 1, 2, 2); R(g, h, px + 10, py, 1, 1); }
+  if (dir === 'up') R(g, h, px + 4, py + 1, 8, style === 'long' ? 9 : 7);
+  else if (dir === 'down') {
+    R(g, h, px + 4, py + 3, 1, 2); R(g, h, px + 11, py + 3, 1, 2);
+    if (style === 'long') { R(g, h, px + 3, py + 2, 1, 7); R(g, h, px + 12, py + 2, 1, 7); R(g, h, px + 4, py + 5, 1, 3); R(g, h, px + 11, py + 5, 1, 3); }
+  } else if (dir === 'left') {
+    R(g, h, px + 8, py + 1, 4, 5);
+    if (style === 'long') R(g, h, px + 9, py + 6, 4, 3);
+  } else {
+    R(g, h, px + 4, py + 1, 4, 5);
+    if (style === 'long') R(g, h, px + 3, py + 6, 4, 3);
+  }
+}
 
 /** A 16x16 character. frame 0 = standing, 1/2 = walking. */
 export function drawKid(g, px, py, dir, frame, pal) {
@@ -376,11 +404,16 @@ export function drawKid(g, px, py, dir, frame, pal) {
   R(g, pal.shirt, px + 3, py + 9, 1, 3); R(g, pal.shirt, px + 12, py + 9, 1, 3);
   R(g, pal.skin, px + 3, py + 12, 1, 1); R(g, pal.skin, px + 12, py + 12, 1, 1);
   R(g, pal.skin, px + 4, py + 2, 8, 6);
-  R(g, pal.hair, px + 4, py + 1, 8, 2);
-  if (dir === 'up') R(g, pal.hair, px + 4, py + 1, 8, 7);
-  else if (dir === 'down') { R(g, pal.hair, px + 4, py + 3, 1, 2); R(g, pal.hair, px + 11, py + 3, 1, 2); R(g, '#1e2342', px + 6, py + 4, 1, 2); R(g, '#1e2342', px + 9, py + 4, 1, 2); }
-  else if (dir === 'left') { R(g, pal.hair, px + 8, py + 1, 4, 5); R(g, '#1e2342', px + 5, py + 4, 1, 2); }
-  else { R(g, pal.hair, px + 4, py + 1, 4, 5); R(g, '#1e2342', px + 10, py + 4, 1, 2); }
+  if (dir === 'down') { R(g, '#1e2342', px + 6, py + 4, 1, 2); R(g, '#1e2342', px + 9, py + 4, 1, 2); }
+  else if (dir === 'left') R(g, '#1e2342', px + 5, py + 4, 1, 2);
+  else if (dir === 'right') R(g, '#1e2342', px + 10, py + 4, 1, 2);
+  drawHair(g, px, py, dir, pal);
+  if (pal.glasses && dir !== 'up') {
+    const f = '#1e2342';
+    if (dir === 'down') { R(g, f, px + 5, py + 4, 3, 1); R(g, f, px + 8, py + 4, 3, 1); R(g, f, px + 5, py + 5, 1, 1); R(g, f, px + 10, py + 5, 1, 1); R(g, '#bfe3f6', px + 7, py + 5, 1, 1); R(g, '#bfe3f6', px + 8, py + 5, 1, 1); }
+    else if (dir === 'left') { R(g, f, px + 4, py + 4, 3, 1); R(g, f, px + 4, py + 5, 1, 1); }
+    else { R(g, f, px + 9, py + 4, 3, 1); R(g, f, px + 11, py + 5, 1, 1); }
+  }
   if (pal.headset) {
     R(g, '#2b2d3a', px + 4, py, 8, 1); R(g, '#2b2d3a', px + 3, py + 1, 1, 2); R(g, '#2b2d3a', px + 12, py + 1, 1, 2);
     if (dir !== 'right') R(g, '#2b2d3a', px + 3, py + 3, 2, 3);
@@ -391,8 +424,34 @@ export function drawKid(g, px, py, dir, frame, pal) {
 
 export function portrait() {
   const c = document.createElement('canvas'); c.width = c.height = 16;
-  drawKid(c.getContext('2d'), 0, 0, 'down', 0, PLAYER_PAL);
+  drawKid(c.getContext('2d'), 0, 0, 'down', 0, WILL_PAL);
   return c;
+}
+
+/* ---------- visitor characters ---------- */
+export const LOOKS = {
+  skin:  ['#f6d2b0', '#f1c9a0', '#d9a173', '#b07850', '#7a4b30'],
+  hair:  ['#241813', '#5a3a22', '#a8642c', '#e3c06a', '#c94a3a', '#3a5aa8', '#e8e8f0'],
+  shirt: ['#2f8f9d', '#d0573f', '#4bab5d', '#7f6bd8', '#f0a43a', '#3a9bd0', '#cc5fa3', '#3b3f55'],
+  pants: ['#2e3557', '#4a4a5a', '#5a3d2a', '#2f5a3a', '#1e1e2a'],
+  style: ['short', 'long', 'spiky', 'cap'],
+  extra: ['none', 'glasses', 'headset']
+};
+
+/** Turns creator choices into a palette for drawKid. */
+export function visitorPal(v) {
+  return {
+    skin: v.skin, hair: v.hair, shirt: v.shirt, shirt2: shade(v.shirt, -0.22), pants: v.pants,
+    style: v.style, glasses: v.extra === 'glasses', headset: v.extra === 'headset'
+  };
+}
+
+export function randomLook() {
+  const pick = a => a[Math.floor(Math.random() * a.length)];
+  return {
+    name: '', skin: pick(LOOKS.skin), hair: pick(LOOKS.hair), shirt: pick(LOOKS.shirt),
+    pants: pick(LOOKS.pants), style: pick(LOOKS.style), extra: pick(['none', 'none', 'glasses'])
+  };
 }
 
 /* ---------- Tech Dex creatures: a symmetric sprite seeded by the name ---------- */

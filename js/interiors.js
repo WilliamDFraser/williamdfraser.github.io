@@ -2,8 +2,10 @@
 // An object's `act` says what happens when the player presses E facing it:
 //   { say: [...] }            show lines in the dialog box
 //   { panel: 'id', arg }      open a window (see PANELS in main.js)
-import { PROFILE, SKILLS, TYPES, TOOLBELT, PROJECTS, BADGES, QUESTS } from './content.js';
-import { T, COLS, ROWS, R, disc, hash, shade, OUTLINE, windowPane, drawKid, creature } from './world.js';
+//   { say: ctx => [...] }     lines that use the visitor's name (ctx.name)
+//   then: 'panel id'          open a window after the dialog ends
+import { PROFILE, SKILLS, TYPES, TOOLBELT, PROJECTS, BADGES, QUESTS, WILL_TEXT } from './content.js';
+import { T, COLS, ROWS, R, disc, hash, shade, OUTLINE, windowPane, drawKid, creature, WILL_PAL } from './world.js';
 
 // Room layout shared by every building:
 //   rows 1-2 back wall, x 3 and 20 side walls, row 14 front wall with the exit at x 11-12.
@@ -173,7 +175,19 @@ function build(id, name, setup) {
 }
 
 function homeRoom() {
-  return build('home', 'HOME', ({ add, actor, anim }) => {
+  return build('home', "WILL'S HOUSE", ({ add, actor, anim }) => {
+    // Will himself, standing by his computer. He turns to face the visitor when they come close.
+    actor({
+      name: 'WILL', x: 10, y: 4, act: { say: ctx => WILL_TEXT(ctx.name), then: 'card' },
+      draw: (g, px, py, t, player) => {
+        let dir = 'down';
+        if (player && Math.abs(player.x - 10) + Math.abs(player.y - 4) <= 4) {
+          const dx = player.x - 10, dy = player.y - 4;
+          dir = Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? 'left' : 'right') : (dy < 0 ? 'up' : 'down');
+        }
+        drawKid(g, px, py, dir, 0, WILL_PAL);
+      }
+    });
     add({ tiles: [], draw: g => { wallWindow(g, 6); wallWindow(g, 15); rug(g, 8 * T, 7 * T + 4, 8 * T, 4 * T, '#2f8f9d'); } });
     add({
       name: 'TRAINER CARD', tiles: [[11, 2], [12, 2]], act: { panel: 'card' },

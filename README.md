@@ -1,10 +1,10 @@
 # Byte Town
 
-My portfolio, built as a small top-down pixel town you can walk around. Walk into a building, then walk up to things inside and press E:
+My portfolio, built as a small top-down pixel town you can walk around. Visitors make their own character first (saved in their browser), then walk into buildings and press E on things inside:
 
 | Building | What's inside |
 |---|---|
-| Home | Trainer card (about me), computer, bookshelf, TV, card binder, Byte the cat |
+| Will's House | Me, standing by my computer, plus my trainer card, bookshelf, TV, card binder and Byte the cat |
 | IT Lab | A creature on a pedestal for each skill, the Tech Dex terminal, a whiteboard with my toolbelt |
 | Repo Library | An open book on a table for each GitHub project, plus the librarian |
 | Help Desk HQ | Quest board (experience), badge case (certs and awards), a desk for each job |
