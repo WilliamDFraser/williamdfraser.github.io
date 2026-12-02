@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Will Domingue-Fraser · Byte Town</title>
+  <meta name="description" content="Portfolio of Will Domingue-Fraser, IT Technician and Computer Science student at John Abbott College. Explore a pixel town to see skills, GitHub projects and experience.">
+  <meta property="og:title" content="Will Domingue-Fraser · Byte Town">
+  <meta property="og:description" content="IT Technician and Computer Science student. Explore a pixel town to see my skills, projects and experience.">
+  <meta property="og:type" content="website">
+  <meta name="theme-color" content="#221d36">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Crect width='16' height='16' fill='%23221d36'/%3E%3Crect x='3' y='6' width='10' height='8' fill='%23f3e6c8'/%3E%3Crect x='2' y='3' width='12' height='4' fill='%233f9a6b'/%3E%3Crect x='7' y='10' width='3' height='4' fill='%233a2a1f'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Pixelify+Sans:wght@400;600&display=swap">
+  <link rel="stylesheet" href="css/style.css">
+  <script type="module" src="js/main.js"></script>
+</head>
+<body>
+<div class="page">
+  <header class="top">
+    <div>
+      <h1>WILL DOMINGUE-FRASER</h1>
+      <p>IT Technician · Computer Science student at John Abbott College. Explore the town or use Fast Travel.</p>
+    </div>
+  </header>
+
+  <noscript><p>This portfolio is a small game and needs JavaScript. You can also find me at linkedin.com/in/william-domingue-fraser and github.com/WilliamDFraser.</p></noscript>
+
+  <main class="console">
+    <div class="screen-wrap">
+      <canvas id="game" width="384" height="240" aria-label="Top-down town map. Use WASD or arrow keys to walk, E or Space to interact, Q to close, M for the map."></canvas>
+      <div class="hud" id="hud">BYTE TOWN</div>
+      <div class="dialog" id="dialog" hidden><p id="dialogText"></p><span class="caret" aria-hidden="true">▼</span></div>
+    </div>
+    <div class="controls">
+      <div class="dpad" aria-label="Direction pad">
+        <button class="u" data-dir="up" aria-label="Up">▲</button>
+        <button class="l" data-dir="left" aria-label="Left">◀</button>
+        <button class="c" tabindex="-1" aria-hidden="true"></button>
+        <button class="r" data-dir="right" aria-label="Right">▶</button>
+        <button class="d" data-dir="down" aria-label="Down">▼</button>
+      </div>
+      <div class="help"><kbd>WASD</kbd> / <kbd>←↑↓→</kbd> walk · <kbd>E</kbd> / <kbd>SPACE</kbd> talk · <kbd>Q</kbd> close · <kbd>M</kbd> map<br>Walk into a door to go inside.<br><button class="mapbtn" id="btnMap">M · TOWN MAP</button></div>
+      <div class="ab">
+        <button id="btnB" aria-label="Q: close">Q</button>
+        <button id="btnA" aria-label="E: interact">E</button>
+      </div>
+    </div>
+  </main>
+
+  <section class="travel" aria-labelledby="travelH">
+    <h2 id="travelH">FAST TRAVEL</h2>
+    <div class="travel-list" id="travel"></div>
+  </section>
+
+  <p class="note">Made by Will Domingue-Fraser · <a href="https://github.com/WilliamDFraser/WilliamDFraser.github.io" target="_blank" rel="noopener">Source on GitHub</a></p>
+</div>
+
+<div class="modal" id="modal" hidden>
+  <div class="window" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <header><h2 id="modalTitle"></h2><button class="close" id="closeBtn">Q · CLOSE</button></header>
+    <div class="body" id="modalBody"></div>
+  </div>
+</div>
+</body>
+</html>
