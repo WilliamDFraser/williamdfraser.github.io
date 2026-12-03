@@ -364,7 +364,7 @@ export function drawWater(g, time) {
 }
 
 // Will, the owner of the town. Visitors make their own look in the character creator.
-export const WILL_PAL = { skin: '#f1c9a0', hair: '#241813', shirt: '#2f8f9d', shirt2: '#226b76', pants: '#2e3557', style: 'long', headset: true };
+export const WILL_PAL = { skin: '#f1c9a0', hair: '#241813', shirt: '#2f8f9d', shirt2: '#226b76', pants: '#2e3557', style: 'short', headset: true };
 export const NPC_PAL = { skin: '#c98e62', hair: '#1e1e2a', shirt: '#f0a43a', shirt2: '#c47f22', pants: '#4a4a5a' };
 
 /** Hair shape on top of the base head. style: short | long | spiky | cap */
