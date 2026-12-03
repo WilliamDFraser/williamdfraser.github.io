@@ -9,6 +9,7 @@ import {
   LOOKS, visitorPal, randomLook
 } from './world.js';
 import { interiors, SPAWN } from './interiors.js';
+import { createTitle, INTRO_MS } from './title.js';
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -352,6 +353,7 @@ function toggleMap() {
 }
 /** Fast travel: buildings put you inside at the door, the mailbox opens its window. */
 function travelTo(id) {
+  if (onTitle()) { startGame(() => travelTo(id)); return; }
   if (modalOpen) { onClose = null; closePanel(); }
   clearDialog();
   if (id === 'mail') {
@@ -386,6 +388,11 @@ function pressQ() {
 
 addEventListener('keydown', e => {
   if (e.ctrlKey || e.metaKey || e.altKey) return;
+  if (onTitle()) {
+    const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+    if (k === 'e' || k === 'Enter' || k === ' ') { e.preventDefault(); if (!e.repeat) startGame(); }
+    return;
+  }
   // typing a name: let the text box have every key except Escape
   if (e.target.matches && e.target.matches('input, textarea')) {
     if (e.key === 'Escape') { e.preventDefault(); closePanel(); }
@@ -424,10 +431,14 @@ document.querySelectorAll('.dpad [data-dir]').forEach(btn => {
     }
   });
 });
-btnE.addEventListener('click', interact);
-btnQ.addEventListener('click', pressQ);
-$('btnMap').addEventListener('click', toggleMap);
-$('btnChar').addEventListener('click', () => { if (modalOpen) closePanel(); clearDialog(); openPanel('creator'); });
+btnE.addEventListener('click', () => { if (onTitle()) startGame(); else interact(); });
+btnQ.addEventListener('click', () => { if (!onTitle()) pressQ(); });
+$('btnMap').addEventListener('click', () => { if (onTitle()) startGame(toggleMap); else toggleMap(); });
+$('btnChar').addEventListener('click', () => {
+  const open = () => { if (modalOpen) closePanel(); clearDialog(); openPanel('creator'); };
+  if (onTitle()) startGame(open); else open();
+});
+document.querySelector('.screen-wrap').addEventListener('click', () => { if (onTitle()) startGame(); });
 
 /* ---------- loop ---------- */
 const hud = $('hud');
@@ -487,17 +498,41 @@ function render(time) {
   if (fade > 0) { ctx.fillStyle = `rgba(18,15,30,${fade.toFixed(2)})`; ctx.fillRect(0, 0, cv.width, cv.height); }
 }
 
+/* ---------- title screen ---------- */
+const title = createTitle();
+let mode = 'title', titleStart = performance.now();
+const onTitle = () => mode === 'title';
+
+/**
+ * PRESS START. During the intro it skips to the finished title first, the way old games do.
+ * `then` runs instead of the usual opening when the game was started by another button.
+ */
+function startGame(then) {
+  const tt = performance.now() - titleStart;
+  if (tt < INTRO_MS && !reducedMotion.matches && !then) { titleStart = performance.now() - INTRO_MS; return; }
+  mode = 'game'; fade = 1;
+  hud.hidden = false;
+  if (then) {
+    // a first-time visitor still makes a character before going anywhere
+    if (!saved && !loadVisitor()) openPanel('creator', { first: true }, then);
+    else then();
+    return;
+  }
+  if (saved) {
+    openPanel('map', null, () => say(WELCOME_BACK(visitorName()), null, true));
+  } else {
+    // first visit: make a character, see the map, then get the welcome
+    openPanel('creator', { first: true }, () => openPanel('map', null, () => say(INTRO(visitorName()), null, true)));
+  }
+}
+
 function tick(now) {
   const dt = Math.min(0.05, (now - last) / 1000); last = now;
-  update(dt); render(now);
+  if (mode === 'title') title.draw(ctx, now - titleStart, reducedMotion.matches);
+  else { update(dt); render(now); }
   requestAnimationFrame(tick);
 }
 
-render(0);
-if (saved) {
-  openPanel('map', null, () => say(WELCOME_BACK(visitorName()), null, true));
-} else {
-  // first visit: make a character, see the map, then get the welcome
-  openPanel('creator', { first: true }, () => openPanel('map', null, () => say(INTRO(visitorName()), null, true)));
-}
+hud.hidden = true;
+title.draw(ctx, 0, reducedMotion.matches);
 requestAnimationFrame(tick);
