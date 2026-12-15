@@ -78,12 +78,6 @@ description: Will Domingue-Fraser's portfolio on one page — projects, skills, 
     <ul class="plain">
       {% for b in site.data.experience.beyond %}<li><strong>{{ b.ttl }}</strong> · {{ b.d }}</li>{% endfor %}
     </ul>
-    {% if site.data.experience.videos.size > 0 %}
-    <h3>Project pitch videos</h3>
-    <ul class="plain">
-      {% for v in site.data.experience.videos %}<li><a href="{{ v.url }}" target="_blank" rel="noopener">{{ v.title }} ↗</a></li>{% endfor %}
-    </ul>
-    {% endif %}
   </section>
 
   <section id="contact" class="sheet" aria-labelledby="contactH">

@@ -11,6 +11,7 @@ export const PROJECTS = DATA.projects;
 export const BADGES = DATA.experience.badges;
 export const QUESTS = DATA.experience.quests;
 export const CONTACT = DATA.contact;
+export const BEYOND = DATA.experience.beyond;
 
 // Lines that use the visitor's name are functions.
 export const INTRO = name => [

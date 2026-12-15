@@ -4,7 +4,7 @@
 //   { panel: 'id', arg }      open a window (see PANELS in main.js)
 //   { say: ctx => [...] }     lines that use the visitor's name (ctx.name)
 //   then: 'panel id'          open a window after the dialog ends
-import { PROFILE, SKILLS, TYPES, TOOLBELT, PROJECTS, BADGES, QUESTS, WILL_TEXT } from './content.js';
+import { PROFILE, SKILLS, TYPES, TOOLBELT, PROJECTS, BADGES, QUESTS, BEYOND, WILL_TEXT } from './content.js';
 import { T, COLS, ROWS, R, disc, hash, shade, OUTLINE, windowPane, drawKid, creature, WILL_PAL } from './world.js';
 
 // Room layout shared by every building:
@@ -227,6 +227,20 @@ function homeRoom() {
       }
     });
     anim.push((g, t) => { const c = ['#3a5a8a', '#4a6a9a', '#3a6a7a'][Math.floor(t / 400) % 3]; R(g, c, 14 * T + 8, 3 * T - 10, 16, 11); R(g, 'rgba(255,255,255,.25)', 14 * T + 8, 3 * T - 10, 16, 2); });
+    // photos from community events and clubs, read from _data/experience.yml (beyond)
+    add({
+      name: 'PHOTO WALL', tiles: [[16, 2], [17, 2]],
+      act: { say: ['Photos from outside work:', ...BEYOND.map(b => `${b.ttl}: ${b.d}`)] },
+      draw: g => {
+        const px = 16 * T, py = T + 5;
+        // a snowy Christmas photo, a market stall photo, and a small club photo
+        R(g, OUTLINE, px + 1, py - 1, 14, 12); R(g, '#f4f0e6', px + 2, py, 12, 10); R(g, '#3a5a8a', px + 3, py + 1, 10, 6);
+        R(g, '#fbfcfd', px + 3, py + 6, 10, 2); R(g, '#2f7d4a', px + 7, py + 2, 2, 4); R(g, '#d64f4c', px + 7, py + 3, 1, 1); R(g, '#f5c542', px + 7, py + 1, 2, 1);
+        R(g, OUTLINE, px + 17, py + 1, 14, 11); R(g, '#f4f0e6', px + 18, py + 2, 12, 9); R(g, '#a8473a', px + 19, py + 3, 10, 3);
+        R(g, '#fbf6e9', px + 20, py + 3, 2, 3); R(g, '#fbf6e9', px + 24, py + 3, 2, 3); R(g, '#8a5a3e', px + 19, py + 6, 10, 3);
+        R(g, OUTLINE, px + 9, py + 13, 12, 9); R(g, '#f4f0e6', px + 10, py + 14, 10, 7); R(g, '#4bab5d', px + 11, py + 15, 8, 4); R(g, '#d64f4c', px + 14, py + 16, 2, 2);
+      }
+    });
     add({
       name: 'BOOKSHELF', tiles: [[18, 3], [19, 3]],
       act: { say: ['A shelf of notes and textbooks. Right now I\'m:', ...PROFILE.currently.map(c => '• ' + c)] },

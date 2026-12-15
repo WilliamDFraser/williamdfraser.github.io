@@ -35,11 +35,11 @@ hackathons:
 
 # Life outside work: hobbies, clubs, community and volunteering
 beyond:
+  - ttl: Christmas market
+    d: Volunteered at a local Christmas market.
+  - ttl: Christmas parade
+    d: Took part in a local Christmas parade as a volunteer.
   - ttl: Raspberry Pi Club
     d: Member at Massey-Vanier High School, building small hardware projects.
   - ttl: Trading cards
     d: I collect and trade sports and trading cards. It's also where the look of this portfolio comes from.
-
-# Project pitch videos. Add entries like:
-#   - { title: "PhishGuard in 60 seconds", url: "https://www.youtube.com/watch?v=..." }
-videos: []
