@@ -1,0 +1,37 @@
+# Skill types and their colours
+types:
+  NETWORK: "#3a9bd0"
+  SCRIPTING: "#4bab5d"
+  SYSTEMS: "#7f6bd8"
+  IOT: "#4fb8cf"
+  SECURITY: "#d64f4c"
+  DATA: "#e0912b"
+  SUPPORT: "#c9a21f"
+  DEV: "#cc5fa3"
+  COMMS: "#5f8f4a"
+
+# Tech Dex entries. n = creature name (its sprite is generated from it), t = type, lv = level
+dex:
+  - { n: Fixel,    t: SUPPORT,  lv: 38, what: "Hardware installation and troubleshooting hardware, software and network issues" }
+  - { n: Kernock,  t: SYSTEMS,  lv: 32, what: "Servers, IT management and IT service management across labs of 30+ desktops" }
+  - { n: Pingrot,  t: NETWORK,  lv: 26, what: "Diagnosing connectivity problems across lab machines and devices" }
+  - { n: Firewyrm, t: SECURITY, lv: 24, what: "Threat and vulnerability management, security awareness (Microsoft cert)" }
+  - { n: Picobot,  t: IOT,      lv: 28, what: "IoT robots built and programmed on Raspberry Pi Pico boards" }
+  - { n: Querion,  t: DATA,     lv: 25, what: "MongoDB and designing database systems" }
+  - { n: Codlet,   t: DEV,      lv: 27, what: "TypeScript, Python and C++ for full-stack apps and websites" }
+  - { n: Bilingo,  t: COMMS,    lv: 40, what: "Clear communication and customer service, fluent in English and French" }
+
+toolbelt:
+  - TypeScript
+  - Python
+  - C++
+  - MongoDB
+  - Raspberry Pi Pico
+  - Internet of Things
+  - Servers
+  - IT Service Management
+  - IT Management
+  - Computer Hardware Installation
+  - Threat & Vulnerability Management
+  - Information Security Awareness
+  - English / French

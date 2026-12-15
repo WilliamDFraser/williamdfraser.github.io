@@ -1,0 +1,21 @@
+# repo is "owner/name" on GitHub. t is a skill type from skills.yml (sets the colour).
+- name: PhishGuard
+  repo: WilliamDFraser/PhishGuard
+  lang: TypeScript · Chrome extension
+  t: SECURITY
+  context: Team project for a John Abbott College course
+  desc: "Scores how safe an email is from 0 to 100 and explains why, right above the message in Gmail and Outlook. Checks run locally: lookalike sender domains, SPF/DKIM/DMARC, disguised links, pressure language and risky attachments, with an optional AI second opinion."
+
+- name: Logic Gate
+  repo: WilliamDFraser/LogicGate
+  lang: JavaScript · browser game
+  t: DEV
+  context: Game Programming final project at John Abbott College, with Briana Bariteau
+  desc: "A computer-science themed trading card game. Spend Data to play Student cards, fight an AI opponent over a single Server, and open booster packs with rarity odds. I built the combat system and the AI opponent, which predicts fights before it attacks."
+
+- name: Idle Alchemist
+  repo: sarah-xq/IdleAlchemist
+  lang: Kotlin · Jetpack Compose · Android
+  t: DEV
+  context: Course project at John Abbott College, with Sarah Soucy
+  desc: "An idle clicker game for Android: craft by tapping, hire help, automate production and clear level goals across biomes. Includes achievements, a grimoire, a codex and Firebase."

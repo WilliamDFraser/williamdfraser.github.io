@@ -1,0 +1,95 @@
+---
+layout: default
+title: Quick view
+description: Will Domingue-Fraser's portfolio on one page — projects, skills, experience, certifications and contact.
+---
+{% assign p = site.data.profile %}
+{% assign types = site.data.skills.types %}
+<main class="quick">
+  <nav class="jump" aria-label="On this page">
+    <a href="#projects">Projects</a><a href="#skills">Skills</a><a href="#experience">Experience</a><a href="#awards">Certs &amp; awards</a><a href="#beyond">Beyond work</a><a href="#contact">Contact</a>
+  </nav>
+
+  <section class="sheet intro-card" aria-labelledby="aboutH">
+    <div>
+      <h2 id="aboutH">About me</h2>
+      {% for para in p.about %}<p>{{ para }}</p>{% endfor %}
+    </div>
+    <dl class="facts">
+      <dt>Role</dt><dd>{{ p.role }}</dd>
+      <dt>School</dt><dd>{{ p.school }}</dd>
+      <dt>Languages</dt><dd>{{ p.languages }}</dd>
+      <dt>Status</dt><dd>{{ p.status }}</dd>
+    </dl>
+  </section>
+
+  <section id="projects" class="sheet" aria-labelledby="projectsH">
+    <h2 id="projectsH">Projects</h2>
+    <div class="proj-grid">
+      {% for pj in site.data.projects %}
+      <article class="proj" style="--c:{{ types[pj.t] }}">
+        <h3>{{ pj.name }}</h3>
+        <p class="meta">{{ pj.lang }}</p>
+        <p>{{ pj.desc }}</p>
+        <p class="meta">{{ pj.context }}</p>
+        <a class="btn" href="https://github.com/{{ pj.repo }}" target="_blank" rel="noopener">View code on GitHub ↗</a>
+      </article>
+      {% endfor %}
+    </div>
+  </section>
+
+  <section id="skills" class="sheet" aria-labelledby="skillsH">
+    <h2 id="skillsH">Skills</h2>
+    <ul class="skill-list">
+      {% for s in site.data.skills.dex %}
+      <li><span class="type" style="background:{{ types[s.t] }}">{{ s.t }}</span> {{ s.what }}</li>
+      {% endfor %}
+    </ul>
+    <h3>Toolbelt</h3>
+    <div class="chips">{% for t in site.data.skills.toolbelt %}<span>{{ t }}</span>{% endfor %}</div>
+  </section>
+
+  <section id="experience" class="sheet" aria-labelledby="expH">
+    <h2 id="expH">Experience &amp; education</h2>
+    <div class="quests">
+      {% for q in site.data.experience.quests %}
+      <div class="quest"><div class="when">{{ q.when }}</div><div class="ttl">{{ q.ttl }}</div><p>{{ q.d }}</p></div>
+      {% endfor %}
+    </div>
+    <h3>Hackathons</h3>
+    <ul class="plain">
+      {% for h in site.data.experience.hackathons %}
+      <li><strong>{{ h.name }}</strong> · {{ h.when }} · {{ h.result }}<br>{{ h.d }} <a href="https://github.com/{{ h.repo }}" target="_blank" rel="noopener">Code ↗</a></li>
+      {% endfor %}
+    </ul>
+  </section>
+
+  <section id="awards" class="sheet" aria-labelledby="awardsH">
+    <h2 id="awardsH">Certifications &amp; awards</h2>
+    <ul class="award-list">
+      {% for b in site.data.experience.badges %}{% if b.ok %}
+      <li><span class="gem" style="--c:{{ b.c }}"></span><span><strong>{{ b.n }}</strong><br>{{ b.s }}</span></li>
+      {% endif %}{% endfor %}
+    </ul>
+  </section>
+
+  <section id="beyond" class="sheet" aria-labelledby="beyondH">
+    <h2 id="beyondH">Beyond work</h2>
+    <ul class="plain">
+      {% for b in site.data.experience.beyond %}<li><strong>{{ b.ttl }}</strong> · {{ b.d }}</li>{% endfor %}
+    </ul>
+    {% if site.data.experience.videos.size > 0 %}
+    <h3>Project pitch videos</h3>
+    <ul class="plain">
+      {% for v in site.data.experience.videos %}<li><a href="{{ v.url }}" target="_blank" rel="noopener">{{ v.title }} ↗</a></li>{% endfor %}
+    </ul>
+    {% endif %}
+  </section>
+
+  <section id="contact" class="sheet" aria-labelledby="contactH">
+    <h2 id="contactH">Contact</h2>
+    <ul class="plain">
+      {% for c in site.data.contact %}<li><strong>{{ c.k | capitalize }}</strong> · <a href="{{ c.href }}" target="_blank" rel="noopener">{{ c.v }}</a></li>{% endfor %}
+    </ul>
+  </section>
+</main>

@@ -1,0 +1,3 @@
+# Add an email here as { k: EMAIL, v: you@example.com, href: "mailto:you@example.com" } when you want one public.
+- { k: GITHUB, v: github.com/WilliamDFraser, href: "https://github.com/WilliamDFraser" }
+- { k: LINKEDIN, v: linkedin.com/in/william-domingue-fraser, href: "https://www.linkedin.com/in/william-domingue-fraser/" }

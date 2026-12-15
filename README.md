@@ -23,35 +23,48 @@ Live at **https://williamdfraser.github.io**
 
 On phones, use the on-screen pad and the Q / E buttons, or the Fast Travel buttons under the screen.
 
+There's also a **[Quick view](https://williamdfraser.github.io/quick/)** page with everything on one scroll, for anyone who'd rather read than play.
+
 ## How it's built
 
-Plain HTML, CSS and JavaScript modules. No build step, no frameworks, no image files: every sprite is drawn with rectangles on a `<canvas>`.
+The site is built by **Jekyll**, the static site generator GitHub Pages runs. All the portfolio content lives in YAML files under `_data/`, and Jekyll uses it in two places:
+
+- `quick/index.html` is a Liquid template that renders every section as plain HTML.
+- `js/data.js` is a Liquid template that turns the same YAML into a JavaScript module for the game.
+
+So one edit to a YAML file updates both the game and the Quick view. The game itself is plain JavaScript modules with no frameworks and no image files: every sprite is drawn with rectangles on a `<canvas>`.
 
 ```
-index.html      page layout
-css/style.css   styles
-js/content.js   all the text: profile, skills, projects, badges, experience, contact
-js/world.js     town map, buildings and pixel-art drawing
-js/interiors.js the inside of each building: rooms, furniture and what each object does
-js/main.js      game loop, scenes, input, dialog and windows
+_config.yml        site settings (title, links, asset version)
+_data/             all the content: profile, skills, projects, experience, contact
+_layouts/default.html  shared page shell: head, header, navigation, footer
+index.html         the game page
+quick/index.html   the one-page Quick view
+css/style.css      styles
+js/data.js         _data/ as a JavaScript module (built by Jekyll)
+js/content.js      maps the data for the game, plus the game's dialog lines
+js/world.js        town map, buildings and pixel-art drawing
+js/interiors.js    the inside of each building: rooms, furniture and what each object does
+js/title.js        the title screen
+js/main.js         game loop, scenes, input, dialog and windows
 ```
 
-To change what the site says, edit `js/content.js`.
+To change what the site says, edit the files in `_data/`. After changing CSS or JS, bump `asset_version` in `_config.yml` so browsers fetch the new files.
 
 ## Run it locally
 
-The scripts are ES modules, so open the site through a local server rather than double-clicking `index.html`:
+With Ruby installed:
 
 ```powershell
-npx serve .
+gem install bundler jekyll
 ```
-
-or
 
 ```powershell
-python -m http.server 8000
+jekyll serve
 ```
+
+Then open http://localhost:4000.
 
 ## Hosting
 
-GitHub Pages serves the `main` branch of this repo. Pushing to `main` updates the live site within a minute or two.
+GitHub Pages builds the `main` branch with Jekyll. Pushing to `main` updates the live site within a minute or two.

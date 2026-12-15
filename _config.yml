@@ -1,0 +1,14 @@
+# Jekyll settings. GitHub Pages builds the site from this repo with Jekyll.
+title: Will Domingue-Fraser · Byte Town
+description: Portfolio of Will Domingue-Fraser, IT Technician and Computer Science student at John Abbott College.
+url: https://williamdfraser.github.io
+github_user: WilliamDFraser
+linkedin: https://www.linkedin.com/in/william-domingue-fraser/
+
+# Bump this after changing CSS or JS so browsers fetch the new files.
+asset_version: 6
+
+exclude:
+  - README.md
+  - .claude
+  - node_modules

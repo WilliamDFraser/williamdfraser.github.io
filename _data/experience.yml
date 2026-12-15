@@ -1,0 +1,45 @@
+# Quest log: work and school, newest first
+quests:
+  - when: JUN 2026 – NOW
+    ttl: Website Development · Jaggers Boutique
+    d: Web development for a Quebec gift and collectibles boutique. Hybrid.
+  - when: AUG 2025 – JUN 2026
+    ttl: Junior IT Technician · John Abbott College
+    d: Managed labs with 30+ desktops, built IoT robots and programmed Raspberry Pi Picos, and helped students and professors with technical issues.
+  - when: AUG 2024 – MAY 2027
+    ttl: DEC, Computer Science · John Abbott College
+    d: "Computer Science Technology program: programming, databases, hardware and full-stack development."
+  - when: 2019 – 2024
+    ttl: Massey-Vanier High School
+    d: Graduated with honours. Member of the Raspberry Pi Club.
+
+# Badge case: certifications and awards. ok: false shows an empty slot in the game.
+badges:
+  - { n: Cybersecurity Essentials, s: "Microsoft & LinkedIn · Aug 2025", c: "#d64f4c", ok: true }
+  - { n: Cybersecurity Terminology, s: "LinkedIn · Aug 2025", c: "#3a9bd0", ok: true }
+  - { n: Kiwanis Bursary, s: "John Abbott College · May 2026", c: "#e0912b", ok: true }
+  - { n: Dale Corey Memorial, s: "MVSBF · May 2024", c: "#7f6bd8", ok: true }
+  - { n: ETSB Commissioners Scholarship, s: "MVSBF · May 2024", c: "#4bab5d", ok: true }
+  - { n: Tag Team Foundation Scholarship, s: "Full ride · MVSBF · May 2024", c: "#c9a21f", ok: true }
+  - { n: "???", ok: false }
+  - { n: "???", ok: false }
+
+# Hackathons. Set result to a placing (e.g. "2nd place") to show it as a win.
+hackathons:
+  - name: JACHacks
+    when: April 2025
+    repo: WilliamDFraser/JACHacks
+    lang: C#
+    result: Participant
+    d: Took part in JACHacks, John Abbott College's hackathon, and built a project in C#.
+
+# Life outside work: hobbies, clubs, community and volunteering
+beyond:
+  - ttl: Raspberry Pi Club
+    d: Member at Massey-Vanier High School, building small hardware projects.
+  - ttl: Trading cards
+    d: I collect and trade sports and trading cards. It's also where the look of this portfolio comes from.
+
+# Project pitch videos. Add entries like:
+#   - { title: "PhishGuard in 60 seconds", url: "https://www.youtube.com/watch?v=..." }
+videos: []
