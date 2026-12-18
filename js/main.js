@@ -256,7 +256,8 @@ const PANELS = {
           </dl>
         </div>
         <h3>ABOUT</h3>
-        ${PROFILE.about.map(t => `<p>${esc(t)}</p>`).join('')}`;
+        ${PROFILE.about.map(t => `<p>${esc(t)}</p>`).join('')}
+        <p><a class="btn" href="/assets/William-Domingue-Fraser-CV.pdf" download>DOWNLOAD RÉSUMÉ (PDF)</a></p>`;
       $('pf').replaceWith(portrait());
     }
   },
