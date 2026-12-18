@@ -17,7 +17,13 @@
   <link rel="stylesheet" href="{{ '/css/style.css' | relative_url }}?v={{ site.asset_version }}">
   {% if page.game %}{% comment %} Import map: every module the game imports gets the same ?v= as main.js, so a new version is never mixed with old cached files. {% endcomment %}
   <script type="importmap">
-  { "imports": { {% for m in "content,data,interiors,title,world" | split: "," %}{% assign u = '/js/' | append: m | append: '.js' | relative_url %}"{{ u }}": "{{ u }}?v={{ site.asset_version }}"{% unless forloop.last %}, {% endunless %}{% endfor %} } }
+  { "imports": {
+    "{{ '/js/content.js' | relative_url }}": "{{ '/js/content.js' | relative_url }}?v={{ site.asset_version }}",
+    "{{ '/js/data.js' | relative_url }}": "{{ '/js/data.js' | relative_url }}?v={{ site.asset_version }}",
+    "{{ '/js/interiors.js' | relative_url }}": "{{ '/js/interiors.js' | relative_url }}?v={{ site.asset_version }}",
+    "{{ '/js/title.js' | relative_url }}": "{{ '/js/title.js' | relative_url }}?v={{ site.asset_version }}",
+    "{{ '/js/world.js' | relative_url }}": "{{ '/js/world.js' | relative_url }}?v={{ site.asset_version }}"
+  } }
   </script>{% endif %}
   {% if page.game %}<script type="module" src="{{ '/js/main.js' | relative_url }}?v={{ site.asset_version }}"></script>{% endif %}
 </head>
