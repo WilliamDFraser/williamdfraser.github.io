@@ -137,13 +137,29 @@ function wallWindow(g, x) { windowPane(g, x * T + 3, T + 7, 10, 12, '#5b4636'); 
 const LIBRARIAN = { skin: '#e8b88a', hair: '#8a8a96', shirt: '#8a4f7d', shirt2: '#6b3a60', pants: '#3a2a4a' };
 const CLERK = { skin: '#b07850', hair: '#3a2418', shirt: '#d0573f', shirt2: '#a8473a', pants: '#2e3557', headset: true };
 
-function drawCat(g, px, py, time) {
-  const tail = Math.floor(time / 500) % 2;
-  R(g, 'rgba(0,0,0,.2)', px + 3, py + 12, 11, 2);
-  R(g, '#5a5866', px + 4, py + 7, 9, 6); R(g, '#6e6c7a', px + 5, py + 7, 7, 2);
-  R(g, '#5a5866', px + 10, py + 4, 5, 5); R(g, '#5a5866', px + 10, py + 3, 1, 2); R(g, '#5a5866', px + 14, py + 3, 1, 2);
-  R(g, '#f5c542', px + 11, py + 6, 1, 1); R(g, '#f5c542', px + 13, py + 6, 1, 1);
-  R(g, '#5a5866', px + 1 + tail, py + 9, 4, 2);
+// Buddie: Will's dog, curled up asleep (tan coat, white chest/paws/blaze, brown collar).
+function drawDog(g, px, py, time) {
+  const TAN = '#b8692f', TAN_L = '#cf8447', TAN_D = '#8a4a1f', WHITE = '#f4efe6', WHITE_D = '#d9d0c0';
+  const breathe = Math.floor(time / 900) % 2;               // slow rise and fall
+  R(g, 'rgba(0,0,0,.2)', px + 1, py + 13, 15, 2);           // shadow
+  R(g, TAN, px, py + 10, 2, 1);                             // tail
+  R(g, TAN, px + 1, py + 8 - breathe, 9, 5 + breathe);      // body
+  R(g, TAN_L, px + 2, py + 8 - breathe, 6, 1);              // back highlight
+  R(g, TAN_D, px + 2, py + 12, 4, 1);                       // tucked back leg
+  R(g, WHITE, px + 7, py + 10, 3, 3);                       // white chest
+  R(g, WHITE, px + 8, py + 12, 6, 2); R(g, WHITE_D, px + 8, py + 13, 6, 1); // front paws
+  R(g, '#6b3f26', px + 9, py + 7, 1, 5);                    // collar
+  R(g, TAN, px + 10, py + 7, 5, 5);                         // head, resting low
+  R(g, TAN_D, px + 10, py + 7, 2, 4);                       // floppy ear
+  R(g, WHITE, px + 13, py + 7, 1, 3);                       // white blaze
+  R(g, WHITE, px + 12, py + 10, 4, 2);                      // muzzle
+  R(g, '#3a2418', px + 11, py + 9, 2, 1);                   // closed eye
+  R(g, '#1e1a1a', px + 15, py + 10, 1, 1);                  // nose
+  const z = Math.floor(time / 600) % 4;                     // drifting "z"
+  if (z < 3) {
+    const zx = px + 10 + z, zy = py + 3 - z;
+    R(g, '#ffffff', zx, zy, 4, 1); R(g, '#ffffff', zx + 2, zy + 1, 1, 1); R(g, '#ffffff', zx + 1, zy + 2, 1, 1); R(g, '#ffffff', zx, zy + 3, 4, 1);
+  }
 }
 
 /* ---------- rooms ---------- */
@@ -259,7 +275,7 @@ function homeRoom() {
     });
     add({ name: 'PLANT', tiles: [[4, 13]], act: { say: ['A happy little plant. It gets watered more often than the servers get patched.'] }, draw: g => plant(g, 4 * T, 13 * T) });
     add({ name: 'PLANT', tiles: [[19, 13]], act: { say: ['Another plant. This one is thriving on fluorescent light.'] }, draw: g => plant(g, 19 * T, 13 * T) });
-    actor({ name: 'BYTE THE CAT', x: 12, y: 9, act: { say: ['Byte the cat is napping on the rug.', 'Purr... 404: attention not found.'] }, draw: (g, px, py, t) => drawCat(g, px, py, t) });
+    actor({ name: 'BUDDIE', x: 12, y: 9, act: { say: ['Buddie, my dog, is fast asleep on the rug.', 'Zzz... Buddie is in power-saving mode. Please do not wake him.'] }, draw: (g, px, py, t) => drawDog(g, px, py, t) });
   });
 }
 

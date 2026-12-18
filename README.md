@@ -4,7 +4,7 @@ My portfolio, built as a small top-down pixel town you can walk around. Visitors
 
 | Building | What's inside |
 |---|---|
-| Will's House | Me, standing by my computer, plus my trainer card, bookshelf, TV, card binder and Byte the cat |
+| Will's House | Me, standing by my computer, plus my trainer card, bookshelf, TV, card binder and my dog Buddie |
 | IT Lab | A creature on a pedestal for each skill, the Tech Dex terminal, a whiteboard with my toolbelt |
 | Repo Library | An open book on a table for each GitHub project, plus the librarian |
 | Help Desk HQ | Quest board (experience), badge case (certs and awards), a desk for each job |

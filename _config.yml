@@ -6,7 +6,7 @@ github_user: WilliamDFraser
 linkedin: https://www.linkedin.com/in/william-domingue-fraser/
 
 # Bump this after changing CSS or JS so browsers fetch the new files.
-asset_version: 9
+asset_version: 10
 
 exclude:
   - README.md
