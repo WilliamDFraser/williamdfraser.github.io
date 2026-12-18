@@ -14,7 +14,7 @@ description: Will Domingue-Fraser's portfolio on one page — projects, skills, 
     <div>
       <h2 id="aboutH">About me</h2>
       {% for para in p.about %}<p>{{ para }}</p>{% endfor %}
-      <a class="btn" href="{{ '/assets/William-Domingue-Fraser-CV.pdf' | relative_url }}" download>Download my résumé (PDF, English + French)</a>
+      <a class="btn" href="{{ '/resume/' | relative_url }}">View my résumé (English + French)</a>
     </div>
     <dl class="facts">
       <dt>Role</dt><dd>{{ p.role }}</dd>
@@ -85,7 +85,7 @@ description: Will Domingue-Fraser's portfolio on one page — projects, skills, 
     <h2 id="contactH">Contact</h2>
     <ul class="plain">
       {% for c in site.data.contact %}<li><strong>{{ c.k | capitalize }}</strong> · <a href="{{ c.href }}" target="_blank" rel="noopener">{{ c.v }}</a></li>{% endfor %}
-      <li><strong>Résumé</strong> · <a href="{{ '/assets/William-Domingue-Fraser-CV.pdf' | relative_url }}" download>Download PDF (English + French)</a></li>
+      <li><strong>Résumé</strong> · <a href="{{ '/resume/' | relative_url }}">Preview and download (English + French)</a></li>
     </ul>
   </section>
 </main>

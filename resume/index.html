@@ -1,0 +1,68 @@
+---
+layout: default
+title: Résumé
+description: Preview and download Will Domingue-Fraser's résumé (English and French).
+---
+{% assign pdf = '/assets/William-Domingue-Fraser-CV.pdf' | relative_url %}
+<main class="quick resume">
+  <section class="sheet resume-bar" aria-labelledby="resumeH">
+    <div>
+      <h2 id="resumeH">Résumé</h2>
+      <p>Page 1 is in English, page 2 is in French.</p>
+    </div>
+    <div class="resume-actions">
+      <a class="btn" href="{{ pdf }}" download>Download PDF</a>
+      <a class="btn btn-alt" href="{{ pdf }}" target="_blank" rel="noopener">Open in a new tab ↗</a>
+    </div>
+  </section>
+
+  <section class="resume-pages" id="resumePages" aria-label="Résumé preview" data-pdf="{{ pdf }}">
+    <p class="resume-status" id="resumeStatus">Loading preview…</p>
+  </section>
+</main>
+
+<script type="module">
+  const box = document.getElementById('resumePages');
+  const status = document.getElementById('resumeStatus');
+  const url = box.dataset.pdf;
+  const LABELS = ['Page 1 · English', 'Page 2 · Français'];
+
+  // Fallback: let the browser's own PDF viewer show it.
+  function fallback() {
+    status.remove();
+    const f = document.createElement('iframe');
+    f.src = url; f.title = 'Résumé preview'; f.className = 'resume-frame';
+    box.append(f);
+    const p = document.createElement('p');
+    p.className = 'resume-status';
+    p.innerHTML = `If the preview is blank on your device, <a href="${url}" download>download the PDF</a>.`;
+    box.append(p);
+  }
+
+  try {
+    const base = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/';
+    const pdfjs = await import(base + 'pdf.min.mjs');
+    pdfjs.GlobalWorkerOptions.workerSrc = base + 'pdf.worker.min.mjs';
+    const doc = await pdfjs.getDocument(url).promise;
+    status.remove();
+    const scale = Math.min(window.devicePixelRatio || 1, 2) * 1.6;
+    for (let n = 1; n <= doc.numPages; n++) {
+      const page = await doc.getPage(n);
+      const vp = page.getViewport({ scale });
+      const fig = document.createElement('figure');
+      fig.className = 'resume-page';
+      const c = document.createElement('canvas');
+      c.width = vp.width; c.height = vp.height;
+      c.setAttribute('role', 'img');
+      c.setAttribute('aria-label', `Résumé ${LABELS[n - 1] || 'page ' + n}`);
+      const cap = document.createElement('figcaption');
+      cap.textContent = LABELS[n - 1] || `Page ${n}`;
+      fig.append(cap, c);
+      box.append(fig);
+      await page.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise;
+    }
+  } catch (e) {
+    console.warn('PDF preview failed, using fallback', e);
+    fallback();
+  }
+</script>
